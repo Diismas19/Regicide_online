@@ -49,6 +49,6 @@ Since this game does not have a dedicated global server, one player will need to
 
 ## Terminal Game Commands
 When it is your turn, the game will notify you of the current phase. You will use numbers to select cards from your hand:
-* **To play cards:** Type the card indexes. Ex: `0 2` (plays the first and third card in your hand).
+* **To play cards:** Type the card indexes. Ex: `1 3` (plays the first and third card in your hand).
 * **To discard (take damage):** Type the indexes of the cards you want to sacrifice. Ex: `1`.
 * **To yield:** Type `yield`.
