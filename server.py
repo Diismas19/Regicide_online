@@ -45,6 +45,8 @@ def get_game_state_for_player(player_name):
         "table_cards": game_instance.table_cards,
         "my_hand": game_instance.hands.get(player_name, []),
         "current_turn": game_instance.get_current_player(),
+        "current_phase": game_instance.current_phase,
+        "damage_to_take": game_instance.damage_to_take,
         "discard_size": len(game_instance.discard_pile),
         "tavern_size": len(game_instance.tavern_deck)
     }

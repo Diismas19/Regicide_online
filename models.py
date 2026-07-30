@@ -42,6 +42,12 @@ class Card:
     def __repr__(self):
         return self.__str__()
 
+    def __eq__(self, other):
+        """Teaches Python how to compare if two cards are identical."""
+        if isinstance(other, Card):
+            return self.rank == other.rank and self.suit == other.suit
+        return False
+
 class Deck:
     def __init__(self, cards=None):
         self.cards = cards if cards is not None else []

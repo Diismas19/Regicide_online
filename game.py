@@ -39,6 +39,10 @@ class Game:
         # Turn management
         self.current_player_index = 0
 
+        # Turn phase tracking
+        self.current_phase = "PLAY" # Can be "PLAY" or "DISCARD"
+        self.damage_to_take = 0
+
     def start_game(self):
         """Sets up the board to begin the game."""
         self.current_enemy = self.castle_deck.draw()
@@ -179,7 +183,9 @@ class Game:
                 self.hands[player].remove(card)
                 self.discard_pile.append(card)
             
-        if total_discard_value >= damage_to_take:
+        if total_discard_value >= self.damage_to_take:
+            self.current_phase = "PLAY"
+            self.damage_to_take = 0
             return True # Player survived
         else:
             return False # Player died, game over
@@ -226,9 +232,10 @@ class Game:
             return {"status": "enemy_defeated"}
 
         # Step 4: Suffer damage
-        damage_to_take = self.calculate_damage_taken()
-        if damage_to_take > 0:
-            return {"status": "take_damage", "amount": damage_to_take}
+        self.damage_to_take = self.calculate_damage_taken()
+        if self.damage_to_take > 0:
+            self.current_phase = "DISCARD"
+            return {"status": "take_damage", "amount": self.damage_to_take}
         else:
             # Shield fully absorbed the attack. Pass turn to next player.
             self.next_turn()
