@@ -197,7 +197,13 @@ class Game:
         """
         # Step 1: Play a card or yield
         if not played_cards:
-            return {"status": "yield", "damage_to_take": self.calculate_damage_taken()}
+            self.damage_to_take = self.calculate_damage_taken()
+            if self.damage_to_take > 0:
+                self.current_phase = "DISCARD"
+                return {"status": "yield", "damage_to_take": self.damage_to_take}
+            else:
+                self.next_turn()
+                return {"status": "turn_complete"}
 
         # Remove played cards from hand and place them on the table
         for card in played_cards:

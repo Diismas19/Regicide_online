@@ -47,7 +47,7 @@ def print_board(state, my_id):
     if not my_hand:
         print(" (Empty)")
     else:
-        for i, card in enumerate(my_hand):
+        for i, card in enumerate(my_hand, start=1):
             print(f" [{i}] {card}")
             
     print("\n==================================================")
@@ -64,7 +64,11 @@ def get_cards_from_input(user_input, hand):
     parts = user_input.strip().split()
     cards = []
     try:
-        indexes = [int(idx) for idx in parts]
+        indexes = [int(idx) - 1 for idx in parts]
+
+        if any(idx < 0 for idx in indexes):
+            return None
+            
         cards = [hand[i] for i in indexes]
     except (ValueError, IndexError):
         return None
@@ -122,7 +126,7 @@ def main():
             
             if phase == "PLAY":
                 print("\nPHASE: PLAY A CARD OR YIELD")
-                user_input = input("Enter card indexes (e.g. '0 2') OR type 'yield' > ")
+                user_input = input("Enter card indexes (e.g. '1 3') OR type 'yield' > ")
                 
                 if user_input.strip().lower() == "yield":
                     net.send({"command": "PLAY_TURN", "cards": []})
@@ -136,7 +140,7 @@ def main():
                         
             elif phase == "DISCARD":
                 print(f"\nPHASE: DISCARD TO SURVIVE ({state['damage_to_take']} DAMAGE PENDING)")
-                user_input = input("Enter card indexes to discard (e.g. '1 3') > ")
+                user_input = input("Enter card indexes to discard (e.g. '2 4') > ")
                 
                 chosen_cards = get_cards_from_input(user_input, state["my_hand"])
                 if chosen_cards is not None:
