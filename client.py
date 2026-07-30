@@ -61,7 +61,6 @@ def print_board(state, my_id):
     print("==================================================")
 
 def get_cards_from_input(user_input, hand):
-    """Converts a string of numbers into a list of cards."""
     parts = user_input.strip().split()
     cards = []
     try:
@@ -72,16 +71,30 @@ def get_cards_from_input(user_input, hand):
     return cards
 
 def main():
-    print("Connecting to the server...")
-    net = Network()
+    clear_screen()
+    print("==================================================")
+    print("             REGICIDE - GAME SETUP                ")
+    print("==================================================")
+    
+    ip_input = input("Enter Server IP (leave blank for localhost): ").strip()
+    server_ip = ip_input if ip_input else "127.0.0.1"
+    
+    player_name = input("Enter your Name: ").strip()
+    if not player_name:
+        player_name = "Unknown"
+        
+    print("\nConnecting to the server...")
+    net = Network(server_ip)
     initial_data = net.player_id
     
     if not initial_data or "id" not in initial_data:
-        print("Failed to connect.")
+        print("Failed to connect. Is the server running and IP correct?")
         return
         
-    my_id = initial_data["id"]
     is_host = initial_data["is_host"]
+    
+    # Send custom name to the server immediately
+    net.send({"command": "SET_NAME", "name": player_name})
     
     while True:
         state = net.send("GET_STATE")
@@ -89,14 +102,14 @@ def main():
             print("Lost connection.")
             break
             
-        print_board(state, my_id)
+        # We pass player_name to print_board so the UI shows the custom name
+        print_board(state, player_name)
         
         if state["status"] == "GAME_OVER":
             break
             
         if state["status"] == "LOBBY":
             if is_host:
-                # O input agora é opcional. Bater ENTER apenas roda o loop de novo (atualizando a tela).
                 ans = input("Type 'start' to begin OR press ENTER to refresh lobby > ")
                 if ans.strip().lower() == 'start':
                     net.send("START_GAME")
@@ -104,8 +117,7 @@ def main():
                 time.sleep(1)
             continue
             
-        # Sistema Inteligente de Fases
-        if state["current_turn"] == my_id:
+        if state["current_turn"] == player_name:
             phase = state["current_phase"]
             
             if phase == "PLAY":
