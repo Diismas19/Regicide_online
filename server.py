@@ -34,6 +34,8 @@ def get_game_state_for_player(display_name):
     if game_over:
         return {"status": "GAME_OVER", "message": game_over_message}
 
+    hand_sizes = {p: len(game_instance.hands[p]) for p in game_instance.players}
+
     return {
         "status": "IN_PROGRESS",
         "current_enemy": game_instance.current_enemy,
@@ -45,7 +47,11 @@ def get_game_state_for_player(display_name):
         "current_phase": game_instance.current_phase,
         "damage_to_take": game_instance.damage_to_take,
         "discard_size": len(game_instance.discard_pile),
-        "tavern_size": len(game_instance.tavern_deck)
+        "tavern_size": len(game_instance.tavern_deck),
+        "hand_sizes": hand_sizes,
+        "max_hand_size": game_instance.max_hand_size,
+        "solo_jesters": game_instance.solo_jesters,
+        "message_log": game_instance.message_log[-5:] 
     }
 
 def threaded_client(conn, player_id):
@@ -93,6 +99,10 @@ def threaded_client(conn, player_id):
                     print(f"\n>>> {display_name} (Host) started the game! <<<")
                     game_instance = Game(connected_players)
                     game_instance.start_game()
+
+            elif command == "USE_JESTER":
+                if game_instance and game_instance.get_current_player() == display_name:
+                    game_instance.use_solo_jester(display_name)
                     
             elif command == "PLAY_TURN":
                 if game_instance and game_instance.get_current_player() == display_name:

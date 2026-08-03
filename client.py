@@ -32,6 +32,18 @@ def print_board(state, my_id):
     print(f"SPADES SHIELD : {state['enemy_shield']}")
     print("--------------------------------------------------")
     print(f"Tavern Deck: {state['tavern_size']} cards | Discard Pile: {state['discard_size']} cards")
+    if state["max_hand_size"] == 8:
+        print(f"SOLO JESTERS REMAINING: {state['solo_jesters']}")
+    print("--------------------------------------------------")
+
+    print("PLAYERS HANDS:")
+    for player_name, size in state["hand_sizes"].items():
+        print(f" - {player_name}: {size}/{state['max_hand_size']} cards")
+    print("--------------------------------------------------")
+    
+    print("ACTION LOG:")
+    for msg in state["message_log"]:
+        print(f" {msg}")
     print("--------------------------------------------------")
     
     print("TABLE CARDS:")
@@ -130,6 +142,8 @@ def main():
                 
                 if user_input.strip().lower() == "yield":
                     net.send({"command": "PLAY_TURN", "cards": []})
+                elif user_input.strip().lower() == "jester":
+                    net.send({"command": "USE_JESTER"})
                 else:
                     chosen_cards = get_cards_from_input(user_input, state["my_hand"])
                     if chosen_cards is not None:

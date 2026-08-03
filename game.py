@@ -30,6 +30,7 @@ class Game:
         self.castle_deck = Deck.generate_castle_deck()
         self.discard_pile = []
         self.table_cards = []
+        self.message_log = ["Game started!"]
         self.current_enemy = None
         
         # Dictionary to hold the hands of each player
@@ -42,6 +43,8 @@ class Game:
         # Turn phase tracking
         self.current_phase = "PLAY" # Can be "PLAY" or "DISCARD"
         self.damage_to_take = 0
+
+        self.solo_jesters = 2 if self.num_players == 1 else 0
 
     def start_game(self):
         """Sets up the board to begin the game."""
@@ -81,13 +84,12 @@ class Game:
         """
         if self.enemy_current_damage >= self.current_enemy.health_value:
             if self.enemy_current_damage == self.current_enemy.health_value:
-                # Exact kill
                 self.tavern_deck.add_to_top(self.current_enemy)
+                self.message_log.append(f"> ROYAL DEFATED EXACTLY! {self.current_enemy} went to the Tavern.")
             else:
-                # Overkill
                 self.discard_pile.append(self.current_enemy)
+                self.message_log.append(f"> ROYAL DEFATED! {self.current_enemy} went to the Discard Pile.")
             
-            # As regras dizem que todas as cartas jogadas contra o inimigo vão para o descarte agora.
             self.discard_pile.extend(self.table_cards)
             self.table_cards = []
 
@@ -186,8 +188,10 @@ class Game:
         if total_discard_value >= self.damage_to_take:
             self.current_phase = "PLAY"
             self.damage_to_take = 0
+            self.message_log.append(f"{player} survived discarding: {discarded_cards}")
             return True # Player survived
         else:
+            self.message_log.append(f"{player} was defeated! Game over.")
             return False # Player died, game over
 
     def process_turn(self, player, played_cards):
@@ -198,6 +202,7 @@ class Game:
         # Step 1: Play a card or yield
         if not played_cards:
             self.damage_to_take = self.calculate_damage_taken()
+            self.message_log.append(f"{player} passed their turn (Yield).")
             if self.damage_to_take > 0:
                 self.current_phase = "DISCARD"
                 return {"status": "yield", "damage_to_take": self.damage_to_take}
@@ -210,6 +215,8 @@ class Game:
             if card in self.hands[player]:
                 self.hands[player].remove(card)
             self.table_cards.append(card)
+
+        self.message_log.append(f"{player} played: {played_cards}")
 
         # Check for Jester
         if any(card.rank == 'Jester' for card in played_cards):
@@ -246,3 +253,25 @@ class Game:
             # Shield fully absorbed the attack. Pass turn to next player.
             self.next_turn()
             return {"status": "turn_complete"}
+
+    def use_solo_jester(self, player):
+        """
+        Activates the solo Jester power: discards hand, refills to 8 cards.
+        Can only be used twice per game in Solo Mode.
+        """
+        if self.num_players != 1 or self.solo_jesters <= 0:
+            return False
+            
+        # Move hand to discard pile
+        self.discard_pile.extend(self.hands[player])
+        self.hands[player] = []
+        
+        # Refill to 8 cards
+        for _ in range(self.max_hand_size):
+            card = self.tavern_deck.draw()
+            if card:
+                self.hands[player].append(card)
+                
+        self.solo_jesters -= 1
+        self.message_log.append(f"> JESTER'S POWER USED! Hand refilled. Remaining: {self.solo_jesters}.")
+        return True
