@@ -110,10 +110,7 @@ def threaded_client(conn, player_id):
 
                     if not game_instance.is_valid_play(cards):
                         print(f"BLOCKED: {display_name} attempted an illegal play: {cards}")
-
-                        import pickle
                         conn.sendall(pickle.dumps(game_instance.get_state(display_name)))
-                        
                         continue
 
                     print(f"\n{display_name} played: {cards}")
