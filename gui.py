@@ -166,6 +166,29 @@ def draw_game(win, state, my_name, hand_gui_objects, buttons, enemy_image, table
 
     pygame.display.update()
 
+def draw_end_screen(win, state, is_victory):
+    # Dark red for defeat, dark gold for victory
+    bg_color = (40, 50, 40) if is_victory else (50, 30, 30)
+    win.fill(bg_color)
+    
+    title_text = "VICTORY!" if is_victory else "GAME OVER"
+    text_color = (255, 215, 0) if is_victory else (255, 100, 100)
+    
+    title = FONT_LARGE.render(title_text, True, text_color)
+    win.blit(title, (WIDTH//2 - title.get_width()//2, HEIGHT//2 - 80))
+    
+    # Grab the last message from the log (which usually explains who died)
+    logs = state.get("message_log", [])
+    if logs:
+        reason_text = logs[-1]
+        reason = FONT_MEDIUM.render(reason_text, True, WHITE)
+        win.blit(reason, (WIDTH//2 - reason.get_width()//2, HEIGHT//2))
+        
+    info = FONT_SMALL.render("Press ENTER to close the game.", True, (200, 200, 200))
+    win.blit(info, (WIDTH//2 - info.get_width()//2, HEIGHT - 100))
+    
+    pygame.display.update()
+
 def main():
     net = Network(SERVER_IP)
     initial_data = net.player_id
@@ -287,12 +310,19 @@ def main():
                 if state["status"] == "LOBBY" and initial_data["is_host"]:
                     if event.key == pygame.K_RETURN: 
                         net.send("START_GAME")
+                elif state["status"] in ["GAME_OVER", "DEFEAT", "VICTORY"]:
+                    if event.key == pygame.K_RETURN:
+                        run = False
         
         # --- DRAWING PHASE ---
         if state["status"] == "LOBBY":
             draw_lobby(win, state, PLAYER_NAME)
         elif state["status"] == "IN_PROGRESS":
             draw_game(win, state, PLAYER_NAME, hand_gui_objects, active_buttons, enemy_image, table_gui_objects)
+        elif state["status"] in ["GAME_OVER", "DEFEAT"]:
+            draw_end_screen(win, state, is_victory=False)
+        elif state["status"] == "VICTORY":
+            draw_end_screen(win, state, is_victory=True)
             
     pygame.quit()
     sys.exit()

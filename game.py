@@ -194,6 +194,46 @@ class Game:
             self.message_log.append(f"{player} was defeated! Game over.")
             return False # Player died, game over
 
+    def is_valid_play(self, played_cards):
+        """
+        Validates if the selected cards form a legal Regicide play.
+        """
+        # Yielding (empty list) or playing a single card is always valid
+        if not played_cards or len(played_cards) == 1:
+            return True
+
+        # Jesters cannot be combo'd with anything
+        if any(card.rank == 'Jester' for card in played_cards):
+            return False 
+
+        # Separate Aces from the rest of the cards
+        aces = [c for c in played_cards if c.rank == 'A']
+        non_aces = [c for c in played_cards if c.rank != 'A']
+
+        # If the play is JUST Aces (e.g., a pair of Aces), it's valid
+        if not non_aces:
+            return True
+
+        # RULE: You can only add a maximum of ONE Ace to another card/combo
+        if len(aces) > 1:
+            return False
+
+        # RULE: All remaining non-Ace cards must be the exact same rank
+        first_rank = non_aces[0].rank
+        if not all(c.rank == first_rank for c in non_aces):
+            return False
+
+        # RULE: Royals cannot be played in sets
+        if first_rank in ['J', 'Q', 'K'] and len(non_aces) > 1:
+            return False
+
+        # RULE: The total value of the non-Ace cards cannot exceed 10
+        total_non_ace_value = sum(c.attack_value for c in non_aces)
+        if total_non_ace_value > 10:
+            return False
+
+        return True
+
     def process_turn(self, player, played_cards):
         """
         Orchestrates the 4 steps of a turn based on the Regicide rules.

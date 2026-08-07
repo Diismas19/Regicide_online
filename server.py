@@ -107,6 +107,12 @@ def threaded_client(conn, player_id):
             elif command == "PLAY_TURN":
                 if game_instance and game_instance.get_current_player() == display_name:
                     cards = payload.get("cards", [])
+
+                    if not game_instance.is_valid_play(cards):
+                        print(f"BLOCKED: {display_name} attempted an illegal play: {cards}")
+                        # We skip processing the turn, forcing the player to try again
+                        continue
+
                     print(f"\n{display_name} played: {cards}")
                     
                     game_instance.process_turn(display_name, cards)
