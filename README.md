@@ -1,8 +1,8 @@
-# Regicide Online (Terminal Edition)
+# Regicide Online
 
 A cooperative online multiplayer card game, based on the official rules of the board game **Regicide**. 
 
-Currently, the game is fully functional through the terminal (CMD/Command Prompt), but a complete Graphical User Interface (GUI) using `pygame` (featuring card and board graphics) is in development and coming soon!
+This project features a custom client-server architecture and a complete Graphical User Interface (GUI) built with `pygame`, providing a fully visual experience with interactive card graphics, real-time stat tracking, and network multiplayer support!
 
 ## Game Rules
 To understand how to play, the combos, and the suit powers, please read the official rules. 
@@ -20,6 +20,11 @@ You can easily download and install Python in two ways:
 
 **Downloading the game:**
 Click the green `<> Code` button here on GitHub and select "Download ZIP". Extract the folder to your computer.
+
+**Installing Dependencies:**
+Before playing, you need to install the required graphics library (`pygame`). 
+Open a terminal (CMD or PowerShell) inside the extracted game folder and run:
+`pip install pygame`
 
 ---
 
@@ -42,13 +47,17 @@ Since this game does not have a dedicated global server, one player will need to
 ### Step 3: Joining the Game (All Players)
 1. Each player (including the Host) must open a *new* terminal (CMD) inside the game folder.
 2. Run the command:
-   `python client.py`
-3. **If you are the Host:** When the game asks for the IP, leave it blank and just press ENTER (it will automatically connect to localhost).
-4. **If you are a Guest:** When the game asks for the IP, type the Host's IP you got from Radmin VPN/Hamachi.
-5. Enter your names. The Host then types `start` to deal the cards and begin the match!
+   `python gui.py`
+3. The terminal will ask for the Server IP:
+   * **If you are the Host:** Leave it blank and just press ENTER (it will automatically connect to localhost).
+   * **If you are a Guest:** Type the Host's IP you got from Radmin VPN/Hamachi and press ENTER.
+4. Enter your Player Name.
+5. The graphical window will open! Once everyone is in the lobby, the Host can press **ENTER** on their keyboard to deal the cards and start the match!
 
-## Terminal Game Commands
-When it is your turn, the game will notify you of the current phase. You will use numbers to select cards from your hand:
-* **To play cards:** Type the card indexes. Ex: `1 3` (plays the first and third card in your hand).
-* **To discard (take damage):** Type the indexes of the cards you want to sacrifice. Ex: `1`.
-* **To yield:** Type `yield`.
+## GUI Controls
+The game is completely interactive and played using your mouse:
+* **Selecting Cards:** Click on the cards in your hand to select them (they will "pop up" and highlight in yellow). Click again to deselect.
+* **Playing Cards:** Select the card(s) you want to play and click the green **PLAY** button.
+* **Yielding:** If you cannot or do not want to play a card during your turn, click the gray **YIELD** button.
+* **Taking Damage:** During the DISCARD phase, look at the required discard value on the screen. Select the cards you want to sacrifice to match or exceed that value, then click the red **DISCARD** button.
+* **Jester (Solo Mode):** If you are playing alone, you can click the purple **JESTER** button to discard your current hand and draw 8 new cards (usable twice per game).
