@@ -228,9 +228,10 @@ class Game:
             return False
 
         # RULE: The total value of the non-Ace cards cannot exceed 10
-        total_non_ace_value = sum(c.attack_value for c in non_aces)
-        if total_non_ace_value > 10:
-            return False
+        if len(non_aces) > 1:
+            total_non_ace_value = sum(c.attack_value for c in non_aces)
+            if total_non_ace_value > 10:
+                return False
 
         return True
 
